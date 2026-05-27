@@ -1,0 +1,367 @@
+{
+  "info": {
+    "_postman_id": "2c676ebf-1a93-4a7a-9db1-d41f71dfb1b8",
+    "name": "Zebvo Passport Dashboard API",
+    "description": "Complete collection of API endpoints for the Zebvo Passport Dashboard full-stack application, including health checking, data filtering, multi-language translation, background scraping, analytics aggregation, and secure exports.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Status",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        },
+        "description": "Evaluates overall service health, system version, uptime, and third-party API connection statuses (Reddit, YouTube, Gemini)."
+      },
+      "response": []
+    },
+    {
+      "name": "Get Posts",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/posts?platform=reddit&category=Application&sentiment=neutral&language=en&region=india&handle=author_user&search=passport&sort_by=published_at&sort_order=desc&page=1&limit=20&show_gibberish=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "posts"
+          ],
+          "query": [
+            {
+              "key": "platform",
+              "value": "reddit",
+              "description": "Filter by platform (e.g. reddit, youtube)"
+            },
+            {
+              "key": "category",
+              "value": "Application",
+              "description": "Filter by category (Application, Renewal, Tatkal, Appointments, Visa, Travel Issues, Government Announcements, Scams/Fraud, News, Personal Experiences)"
+            },
+            {
+              "key": "sentiment",
+              "value": "neutral",
+              "description": "Filter by sentiment (positive, negative, neutral)"
+            },
+            {
+              "key": "language",
+              "value": "en",
+              "description": "Filter by detected language code"
+            },
+            {
+              "key": "region",
+              "value": "india",
+              "description": "Filter by region or subreddit"
+            },
+            {
+              "key": "handle",
+              "value": "author_user",
+              "description": "Filter by creator handle"
+            },
+            {
+              "key": "search",
+              "value": "passport",
+              "description": "Keyword search across content & translations"
+            },
+            {
+              "key": "sort_by",
+              "value": "published_at",
+              "description": "Sort field (published_at, engagement_score, likes)"
+            },
+            {
+              "key": "sort_order",
+              "value": "desc",
+              "description": "Sort order direction (asc, desc)"
+            },
+            {
+              "key": "page",
+              "value": "1",
+              "description": "Page offset index"
+            },
+            {
+              "key": "limit",
+              "value": "20",
+              "description": "Maximum items returned per page"
+            },
+            {
+              "key": "show_gibberish",
+              "value": "false",
+              "description": "Include posts categorized as spam or bot gibberish"
+            },
+            {
+              "key": "cluster_id",
+              "value": "",
+              "disabled": true,
+              "description": "Filter to posts belonging to a specific DBSCAN cluster UUID"
+            }
+          ]
+        },
+        "description": "Retrieves paginated social media posts from Supabase database with robust sanitization and whitelisted query filters."
+      },
+      "response": []
+    },
+    {
+      "name": "Get Clusters",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/clusters",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "clusters"
+          ]
+        },
+        "description": "Returns all semantically discovered DBSCAN clusters from the database, grouped by common topic labels and ordered by their respective post counts."
+      },
+      "response": []
+    },
+    {
+      "name": "Translate Post",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/posts/:id/translate",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "posts",
+            ":id",
+            "translate"
+          ],
+          "variable": [
+            {
+              "key": "id",
+              "value": "7f09315d-f155-475f-b52b-2a944321db81",
+              "description": "UUID of the target post to translate"
+            }
+          ]
+        },
+        "description": "Triggers concurrent translations of a specific post to 10 languages (en, hi, pa, es, fr, de, ar, zh, ru, ja). Automatically caches results in Supabase to eliminate duplicate API costs."
+      },
+      "response": []
+    },
+    {
+      "name": "Trigger Scrape Job",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}",
+            "type": "text",
+            "description": "Administrative API Key required to run scraping operations"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/scrape",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "scrape"
+          ]
+        },
+        "description": "Administrative endpoint to manually trigger a unified scraping and NLP processing cycle in the background. Requires the X-API-Key header."
+      },
+      "response": []
+    },
+    {
+      "name": "Trigger Scrape Job (Query Auth Fallback)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/scrape?api_key={{apiKey}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "scrape"
+          ],
+          "query": [
+            {
+              "key": "api_key",
+              "value": "{{apiKey}}",
+              "description": "Alternative query parameter authentication fallback"
+            }
+          ]
+        },
+        "description": "Alternative method to manually trigger scraping using a query parameter for compatibility in client integrations."
+      },
+      "response": []
+    },
+    {
+      "name": "Get Scrape Job Status",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/scrape/status/:job_id",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "scrape",
+            "status",
+            ":job_id"
+          ],
+          "variable": [
+            {
+              "key": "job_id",
+              "value": "7a3564d3-0eb9-4089-8d77-cd03417387cc",
+              "description": "The unique Job ID returned by POST /api/scrape"
+            }
+          ]
+        },
+        "description": "Polls the status of a background scraping task to check if it is pending, running, completed, or failed."
+      },
+      "response": []
+    },
+    {
+      "name": "Get Dashboard Stats",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/stats",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "stats"
+          ]
+        },
+        "description": "Aggregates and returns real-time metrics including total post count, platform distributions, categories, sentiment breakdown, and last successful scraping time."
+      },
+      "response": []
+    },
+    {
+      "name": "Export Filtered Posts",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}",
+            "type": "text",
+            "description": "Required authorization key"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/export?format=csv&platform=reddit&category=Application",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "export"
+          ],
+          "query": [
+            {
+              "key": "format",
+              "value": "csv",
+              "description": "Export format ('csv' or 'pdf')"
+            },
+            {
+              "key": "platform",
+              "value": "reddit",
+              "description": "Filter records by platform"
+            },
+            {
+              "key": "category",
+              "value": "Application",
+              "description": "Filter records by category"
+            },
+            {
+              "key": "sentiment",
+              "value": "neutral",
+              "disabled": true
+            },
+            {
+              "key": "search",
+              "value": "passport",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Downloads dashboard database records based on active query filters. Generates standard CSV streams or ReportLab PDFs on-the-fly. Requires X-API-Key header."
+      },
+      "response": []
+    },
+    {
+      "name": "Export Filtered Posts (Query Auth Fallback)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/export?format=pdf&platform=reddit&category=Application&api_key={{apiKey}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "export"
+          ],
+          "query": [
+            {
+              "key": "format",
+              "value": "pdf",
+              "description": "Export format ('csv' or 'pdf')"
+            },
+            {
+              "key": "platform",
+              "value": "reddit",
+              "description": "Filter records by platform"
+            },
+            {
+              "key": "category",
+              "value": "Application",
+              "description": "Filter records by category"
+            },
+            {
+              "key": "api_key",
+              "value": "{{apiKey}}",
+              "description": "Alternative query parameter authentication (essential for simple anchor <a> links)"
+            }
+          ]
+        },
+        "description": "Securely exports filtered database posts to PDF/CSV using the api_key query fallback parameters, ideal for standard web download actions."
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "apiKey",
+      "value": "your-internal-api-key",
+      "type": "string"
+    }
+  ]
+}
