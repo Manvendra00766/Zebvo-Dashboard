@@ -355,7 +355,7 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:8000",
+      "value": "https://manvendra07-social-media-scraper-backend.hf.space",
       "type": "string"
     },
     {
